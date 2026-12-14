@@ -30,8 +30,9 @@ let OrdersController = OrdersController_1 = class OrdersController {
     syncIncome() {
         return this.ordersService.backfillOrderIncomes();
     }
-    async findAll(status, search) {
-        return this.ordersService.findAll(status, search);
+    async findAll(status, search, limit) {
+        const count = Number(limit);
+        return this.ordersService.findAll(status, search, Number.isSafeInteger(count) && count > 0 ? count : undefined);
     }
     async downloadPhoto(url, name, res) {
         const photo = await this.ordersService.fetchCustomerPhoto(url);
@@ -128,8 +129,9 @@ __decorate([
     (0, common_1.Get)(),
     __param(0, (0, common_1.Query)('status')),
     __param(1, (0, common_1.Query)('search')),
+    __param(2, (0, common_1.Query)('limit')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:paramtypes", [String, String, String]),
     __metadata("design:returntype", Promise)
 ], OrdersController.prototype, "findAll", null);
 __decorate([

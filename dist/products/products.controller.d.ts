@@ -35,13 +35,52 @@ export declare class ProductsController {
         success: boolean;
         message: string;
         data: {
-            products: (import("mongoose").Document<unknown, {}, import("./schemas/product.schema").ProductDocument, {}, import("mongoose").DefaultSchemaOptions> & import("./schemas/product.schema").Product & import("mongoose").Document<import("mongoose").Types.ObjectId, any, any, Record<string, any>, {}> & Required<{
+            products: {
+                status: "In Stock" | "Low Stock" | "Out of Stock";
+                productName: string;
+                productNameKey: string;
+                productId: string;
+                stock: number;
+                price: number;
+                imagecount: number;
+                manufactureCost: number;
+                isActive: boolean;
+                description: string;
+                personalization: Array<{
+                    label: string;
+                    image: {
+                        secure_url: string;
+                        public_id: string;
+                    } | null;
+                }>;
+                primaryImage: {
+                    secure_url: string;
+                    public_id: string;
+                } | null;
+                galleryImages: Array<{
+                    secure_url: string;
+                    public_id: string;
+                }>;
+                stockHistory: Array<{
+                    previousStock: number;
+                    newStock: number;
+                    changedBy: string;
+                    changedAt: Date;
+                }>;
+                createdAt: Date;
+                updatedAt: Date;
                 _id: import("mongoose").Types.ObjectId;
-            }> & {
+                $locals: Record<string, unknown>;
+                $op: "save" | "validate" | "remove" | null;
+                $where: Record<string, unknown>;
+                baseModelName?: string;
+                collection: import("mongoose").Collection;
+                db: import("mongoose").Connection;
+                errors?: import("mongoose").Error.ValidationError;
+                isNew: boolean;
+                schema: import("mongoose").Schema;
                 __v: number;
-            } & {
-                id: string;
-            })[];
+            }[];
             pagination: {
                 page: number;
                 limit: number;
@@ -63,12 +102,51 @@ export declare class ProductsController {
     findOne(id: string): Promise<{
         success: boolean;
         message: string;
-        data: import("mongoose").Document<unknown, {}, import("./schemas/product.schema").ProductDocument, {}, import("mongoose").DefaultSchemaOptions> & import("./schemas/product.schema").Product & import("mongoose").Document<import("mongoose").Types.ObjectId, any, any, Record<string, any>, {}> & Required<{
+        data: {
+            status: "In Stock" | "Low Stock" | "Out of Stock";
+            productName: string;
+            productNameKey: string;
+            productId: string;
+            stock: number;
+            price: number;
+            imagecount: number;
+            manufactureCost: number;
+            isActive: boolean;
+            description: string;
+            personalization: Array<{
+                label: string;
+                image: {
+                    secure_url: string;
+                    public_id: string;
+                } | null;
+            }>;
+            primaryImage: {
+                secure_url: string;
+                public_id: string;
+            } | null;
+            galleryImages: Array<{
+                secure_url: string;
+                public_id: string;
+            }>;
+            stockHistory: Array<{
+                previousStock: number;
+                newStock: number;
+                changedBy: string;
+                changedAt: Date;
+            }>;
+            createdAt: Date;
+            updatedAt: Date;
             _id: import("mongoose").Types.ObjectId;
-        }> & {
+            $locals: Record<string, unknown>;
+            $op: "save" | "validate" | "remove" | null;
+            $where: Record<string, unknown>;
+            baseModelName?: string;
+            collection: import("mongoose").Collection;
+            db: import("mongoose").Connection;
+            errors?: import("mongoose").Error.ValidationError;
+            isNew: boolean;
+            schema: import("mongoose").Schema;
             __v: number;
-        } & {
-            id: string;
         };
     }>;
     update(id: string, updateProductDto: UpdateProductDto, files: {
