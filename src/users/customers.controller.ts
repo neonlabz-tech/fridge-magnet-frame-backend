@@ -52,8 +52,8 @@ export class CustomersController {
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
-    const pageNum = page ? parseInt(page, 10) : 1;
-    const limitNum = limit ? parseInt(limit, 10) : 10;
+    const pageNum = Math.max(1, parseInt(page || "", 10) || 1);
+    const limitNum = Math.max(1, parseInt(limit || "", 10) || 10);
 
     const result = await this.usersService.findAllCustomers(pageNum, limitNum);
 

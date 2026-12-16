@@ -87,6 +87,13 @@ export class UsersService {
     return createdUser.save();
   }
 
+  async customerIdsByEmail(emails: string[]): Promise<Map<string, string>> {
+    if (!emails.length) return new Map();
+    const users = await this.userModel.find({ email: { $in: [...new Set(emails)] } })
+      .select('email customerId').lean().exec();
+    return new Map(users.map(user => [user.email, user.customerId || '']));
+  }
+
   async findByEmail(email: string): Promise<User | null> {
     return this.userModel.findOne({ email }).exec();
   }
@@ -350,11 +357,13 @@ export class UsersService {
     limit: number;
     totalPages: number;
   }> {
-    const allUsers = await this.findAllByRole('user');
-    const activeTotal = allUsers.filter((user) => user.isActive === true).length;
-    const total = allUsers.length;
-    const skip = (page - 1) * limit;
-    const pageUsers = allUsers.slice(skip, skip + limit);
+    const filter = { role: 'user' };
+    const [pageUsers, total, activeTotal] = await Promise.all([
+      this.userModel.find(filter).select('-password').sort({ createdAt: -1, _id: -1 })
+        .skip((page - 1) * limit).limit(limit).exec(),
+      this.userModel.countDocuments(filter).exec(),
+      this.userModel.countDocuments({ ...filter, isActive: true }).exec(),
+    ]);
     // Older customers saved without an id get one now, so the list never shows the database id.
     for (const u of pageUsers) {
       if (!u.customerId) {

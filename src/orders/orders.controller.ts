@@ -40,8 +40,10 @@ export class OrdersController {
   async findAll(
     @Query('status') status?: string,
     @Query('search') search?: string,
+    @Query('limit') limit?: string,
   ): Promise<any> {
-    return this.ordersService.findAll(status, search);
+    const count = Number(limit);
+    return this.ordersService.findAll(status, search, Number.isSafeInteger(count) && count > 0 ? count : undefined);
   }
 
   /** Streams a customer photo as a file download (the browser cannot fetch the R2 URL directly because of CORS). */

@@ -79,8 +79,8 @@ let ProductsController = class ProductsController {
         return this.productsService.update(id, updateDto, undefined, galleryImages);
     }
     async findAll(page = '1', limit = '100', search, category, status, minPrice, maxPrice) {
-        const pageNum = parseInt(page, 10) || 1;
-        const limitNum = parseInt(limit, 100) || 100;
+        const pageNum = Math.max(1, parseInt(page, 10) || 1);
+        const limitNum = Math.max(1, parseInt(limit, 10) || 100);
         const minPriceNum = minPrice ? parseFloat(minPrice) : undefined;
         const maxPriceNum = maxPrice ? parseFloat(maxPrice) : undefined;
         return this.productsService.findAll(pageNum, limitNum, search, category, status, minPriceNum, maxPriceNum);

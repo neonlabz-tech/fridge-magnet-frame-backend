@@ -16,6 +16,7 @@ export declare class UsersService {
         registrationType?: 'website' | 'manual';
         emailVerified?: boolean;
     }): Promise<User>;
+    customerIdsByEmail(emails: string[]): Promise<Map<string, string>>;
     findByEmail(email: string): Promise<User | null>;
     findByResetToken(token: string): Promise<User | null>;
     findByActivationToken(token: string): Promise<User | null>;

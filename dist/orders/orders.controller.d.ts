@@ -11,7 +11,7 @@ export declare class OrdersController {
         created: number;
         skipped: number;
     }>;
-    findAll(status?: string, search?: string): Promise<any>;
+    findAll(status?: string, search?: string, limit?: string): Promise<any>;
     downloadPhoto(url: string, name: string, res: Response): Promise<void>;
     findMine(req: {
         user: {

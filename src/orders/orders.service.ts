@@ -341,7 +341,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
 
   private getStatusFromStock(stock: number): string {
     if (stock > 10) return 'In Stock';
-    if (stock > 0) return 'Low Stock';
+    if (stock > 4) return 'Low Stock';
     return 'Out of Stock';
   }
 
@@ -740,6 +740,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
   async findAll(
     status?: string,
     search?: string,
+    limit?: number,
   ): Promise<Record<string, any>[]> {
     const filter: Record<string, any> = {};
 
@@ -776,30 +777,15 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       ];
     }
 
-    const orders: OrderDocument[] =
-      await this.orderModel
-        .find(filter)
-        .sort({ createdAt: -1 })
-        .exec();
-
-    const ordersWithCustomerId: Record<string, any>[] =
-      await Promise.all(
-        orders.map(async (order) => {
-          const plainOrder: Record<string, any> =
-            order.toObject();
-
-          const customerId =
-            await this.resolveOrderCustomerId({
-              email: plainOrder.email,
-              customerId: plainOrder.customerId,
-            });
-
-          return {
-            ...plainOrder,
-            customerId,
-          };
-        }),
-      );
+    const query = this.orderModel.find(filter).sort({ createdAt: -1, _id: -1 });
+    if (limit) query.limit(limit);
+    const orders = await query.exec();
+    const emails = orders.map(order => order.email?.trim().toLowerCase()).filter((email): email is string => !!email);
+    const ids = await this.usersService.customerIdsByEmail(emails);
+    const ordersWithCustomerId = orders.map(order => ({
+      ...order.toObject(),
+      customerId: this.normalizeCustomerId(ids.get(order.email?.trim().toLowerCase() || '') || order.customerId),
+    }));
 
     return this.attachItemSkus(
       ordersWithCustomerId,
