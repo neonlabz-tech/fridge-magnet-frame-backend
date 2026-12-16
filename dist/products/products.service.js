@@ -145,11 +145,6 @@ let ProductsService = ProductsService_1 = class ProductsService {
     }
     async findAll(page = 1, limit = 10, search, category, status, minPrice, maxPrice) {
         try {
-            await Promise.all([
-                this.productModel.updateMany({ stock: { $gt: 10 }, status: { $ne: 'In Stock' } }, { $set: { status: 'In Stock' } }),
-                this.productModel.updateMany({ stock: { $gt: 4, $lte: 10 }, status: { $ne: 'Low Stock' } }, { $set: { status: 'Low Stock' } }),
-                this.productModel.updateMany({ stock: { $lte: 4 }, status: { $ne: 'Out of Stock' } }, { $set: { status: 'Out of Stock' } }),
-            ]);
             const skip = (page - 1) * limit;
             const filters = {};
             if (search) {
@@ -160,7 +155,13 @@ let ProductsService = ProductsService_1 = class ProductsService {
             }
             if (category)
                 filters.category = category;
-            if (status)
+            if (status === 'In Stock')
+                filters.stock = { $gt: 10 };
+            else if (status === 'Low Stock')
+                filters.stock = { $gt: 4, $lte: 10 };
+            else if (status === 'Out of Stock')
+                filters.stock = { $lte: 4 };
+            else if (status)
                 filters.status = status;
             if (minPrice !== undefined || maxPrice !== undefined) {
                 filters.price = {};
@@ -173,14 +174,14 @@ let ProductsService = ProductsService_1 = class ProductsService {
                 .find(filters)
                 .skip(skip)
                 .limit(limit)
-                .sort({ createdAt: -1 })
+                .sort({ createdAt: -1, _id: -1 })
                 .exec();
             const total = await this.productModel.countDocuments(filters);
             return {
                 success: true,
                 message: 'Products retrieved successfully',
                 data: {
-                    products,
+                    products: products.map(product => ({ ...product.toObject(), status: this.getStockStatus(product.stock) })),
                     pagination: {
                         page,
                         limit,
@@ -203,7 +204,7 @@ let ProductsService = ProductsService_1 = class ProductsService {
             return {
                 success: true,
                 message: 'Product retrieved successfully',
-                data: product,
+                data: { ...product.toObject(), status: this.getStockStatus(product.stock) },
             };
         }
         catch (error) {

@@ -269,7 +269,7 @@ let OrdersService = OrdersService_1 = class OrdersService {
     getStatusFromStock(stock) {
         if (stock > 10)
             return 'In Stock';
-        if (stock > 0)
+        if (stock > 4)
             return 'Low Stock';
         return 'Out of Stock';
     }
@@ -541,7 +541,7 @@ let OrdersService = OrdersService_1 = class OrdersService {
         }
         return order;
     }
-    async findAll(status, search) {
+    async findAll(status, search, limit) {
         const filter = {};
         if (status && status !== 'ALL') {
             filter.status = status;
@@ -574,20 +574,15 @@ let OrdersService = OrdersService_1 = class OrdersService {
                 },
             ];
         }
-        const orders = await this.orderModel
-            .find(filter)
-            .sort({ createdAt: -1 })
-            .exec();
-        const ordersWithCustomerId = await Promise.all(orders.map(async (order) => {
-            const plainOrder = order.toObject();
-            const customerId = await this.resolveOrderCustomerId({
-                email: plainOrder.email,
-                customerId: plainOrder.customerId,
-            });
-            return {
-                ...plainOrder,
-                customerId,
-            };
+        const query = this.orderModel.find(filter).sort({ createdAt: -1, _id: -1 });
+        if (limit)
+            query.limit(limit);
+        const orders = await query.exec();
+        const emails = orders.map(order => order.email?.trim().toLowerCase()).filter((email) => !!email);
+        const ids = await this.usersService.customerIdsByEmail(emails);
+        const ordersWithCustomerId = orders.map(order => ({
+            ...order.toObject(),
+            customerId: this.normalizeCustomerId(ids.get(order.email?.trim().toLowerCase() || '') || order.customerId),
         }));
         return this.attachItemSkus(ordersWithCustomerId);
     }

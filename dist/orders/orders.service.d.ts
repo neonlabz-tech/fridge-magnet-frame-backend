@@ -52,7 +52,7 @@ export declare class OrdersService implements OnModuleInit, OnModuleDestroy {
     private attachItemSkus;
     private validateWebsitePayment;
     create(dto: CreateOrderDto): Promise<any>;
-    findAll(status?: string, search?: string): Promise<Record<string, any>[]>;
+    findAll(status?: string, search?: string, limit?: number): Promise<Record<string, any>[]>;
     findForUser(userId: string, orderId?: string): Promise<Record<string, any>[]>;
     findByOrderId(orderId: string): Promise<Record<string, any>>;
     findOne(id: string): Promise<Record<string, any>>;
