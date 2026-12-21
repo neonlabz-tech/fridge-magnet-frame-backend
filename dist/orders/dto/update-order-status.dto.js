@@ -36,6 +36,11 @@ __decorate([
 ], UpdateOrderStatusDto.prototype, "paymentStatus", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsIn)(order_schema_1.ORDER_TYPES),
+    __metadata("design:type", String)
+], UpdateOrderStatusDto.prototype, "orderType", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], UpdateOrderStatusDto.prototype, "customerName", void 0);

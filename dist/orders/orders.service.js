@@ -54,10 +54,14 @@ let OrdersService = OrdersService_1 = class OrdersService {
             return 'Card Payment';
         return 'Cash';
     }
+    isInfluencerOrder(order) {
+        return String(order?.orderType ?? '').trim().toLowerCase() === 'influencer';
+    }
     async syncOrderIncome(order) {
         try {
             const id = this.incomeTxId(order.orderId);
-            const paid = String(order.paymentStatus ?? '').toLowerCase() === 'paid' &&
+            const paid = !this.isInfluencerOrder(order) &&
+                String(order.paymentStatus ?? '').toLowerCase() === 'paid' &&
                 String(order.status ?? '').toUpperCase() !== 'CANCELED' &&
                 Number(order.totalValue ?? 0) > 0;
             if (!paid) {
@@ -91,7 +95,7 @@ let OrdersService = OrdersService_1 = class OrdersService {
     }
     async backfillOrderIncomes() {
         const orders = await this.orderModel
-            .find({ paymentStatus: 'paid', status: { $ne: order_schema_1.OrderStatus.CANCELED } })
+            .find({ paymentStatus: 'paid', status: { $ne: order_schema_1.OrderStatus.CANCELED }, orderType: { $ne: 'Influencer' } })
             .exec();
         let created = 0;
         let skipped = 0;
@@ -696,6 +700,8 @@ let OrdersService = OrdersService_1 = class OrdersService {
             order.adminNote = dto.adminNote;
         if (dto.paymentStatus)
             order.paymentStatus = dto.paymentStatus;
+        if (dto.orderType !== undefined)
+            order.orderType = dto.orderType;
         if (dto.customerName !== undefined)
             order.customerName = dto.customerName;
         if (dto.email !== undefined)

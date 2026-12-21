@@ -11,6 +11,18 @@ export enum OrderStatus {
   CANCELED = 'CANCELED',
 }
 
+export const ORDER_TYPES = [
+  'Lead',
+  'Event',
+  'Gift shop',
+  'Studio',
+  'DJ',
+  'Event hall',
+  'Influencer',
+] as const;
+
+export type OrderType = (typeof ORDER_TYPES)[number];
+
 @Schema({ timestamps: true })
 export class Order {
   @Prop({ required: true, unique: true })
@@ -37,6 +49,9 @@ export class Order {
 
   @Prop({ default: 0 })
   deliveryFee!: number;
+
+  @Prop({ default: 'Lead', enum: ORDER_TYPES })
+  orderType?: string;
 
   @Prop({ default: OrderStatus.PENDING })
   status!: OrderStatus;

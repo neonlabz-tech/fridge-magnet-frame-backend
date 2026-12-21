@@ -7,6 +7,8 @@ export declare enum OrderStatus {
     DELIVERED = "DELIVERED",
     CANCELED = "CANCELED"
 }
+export declare const ORDER_TYPES: readonly ["Lead", "Event", "Gift shop", "Studio", "DJ", "Event hall", "Influencer"];
+export type OrderType = (typeof ORDER_TYPES)[number];
 export declare class Order {
     orderId: string;
     customerName: string;
@@ -16,6 +18,7 @@ export declare class Order {
     qty: number;
     totalValue: number;
     deliveryFee: number;
+    orderType?: string;
     status: OrderStatus;
     deliveredAt?: Date;
     imagesDeletedAt?: Date;
@@ -110,6 +113,15 @@ export declare const OrderSchema: import("mongoose").Schema<Order, import("mongo
         id: string;
     }>> | undefined;
     deliveryFee?: import("mongoose").SchemaDefinitionProperty<number, Order, Document<unknown, {}, Order, {
+        id: string;
+    }, import("mongoose").DefaultSchemaOptions> & Omit<Order & {
+        _id: import("mongoose").Types.ObjectId;
+    } & {
+        __v: number;
+    }, "id"> & import("mongoose").HydratedDocumentOverrides<{
+        id: string;
+    }>> | undefined;
+    orderType?: import("mongoose").SchemaDefinitionProperty<string | undefined, Order, Document<unknown, {}, Order, {
         id: string;
     }, import("mongoose").DefaultSchemaOptions> & Omit<Order & {
         _id: import("mongoose").Types.ObjectId;

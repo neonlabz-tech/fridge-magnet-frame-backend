@@ -1,5 +1,5 @@
 import { IsBoolean, IsEmail, IsEnum, IsIn, IsOptional, IsString } from 'class-validator';
-import { OrderStatus } from '../schemas/order.schema';
+import { ORDER_TYPES, OrderStatus } from '../schemas/order.schema';
 
 export class UpdateOrderStatusDto {
   @IsEnum(OrderStatus)
@@ -16,6 +16,10 @@ export class UpdateOrderStatusDto {
   @IsOptional()
   @IsIn(['paid', 'pending', 'failed', 'refunded'])
   paymentStatus?: string;
+
+  @IsOptional()
+  @IsIn(ORDER_TYPES)
+  orderType?: string;
 
   // Contact details can be corrected from the order details screen.
   @IsOptional()
