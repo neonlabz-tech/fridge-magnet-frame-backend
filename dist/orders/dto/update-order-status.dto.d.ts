@@ -4,6 +4,7 @@ export declare class UpdateOrderStatusDto {
     adminNote?: string;
     sendEmailNotification?: boolean;
     paymentStatus?: string;
+    orderType?: string;
     customerName?: string;
     email?: string;
     phone?: string;

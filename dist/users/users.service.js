@@ -66,14 +66,26 @@ let UsersService = class UsersService {
         if (!list.length)
             return stats;
         const rows = await this.orderModel.aggregate([
-            { $addFields: { _email: { $toLower: '$email' }, _status: { $toUpper: '$status' } } },
+            {
+                $addFields: {
+                    _email: { $toLower: '$email' },
+                    _status: { $toUpper: '$status' },
+                    _orderType: { $toLower: { $ifNull: ['$orderType', ''] } },
+                },
+            },
             { $match: { _email: { $in: list } } },
             {
                 $group: {
                     _id: '$_email',
                     totalOrders: { $sum: 1 },
                     totalAmount: {
-                        $sum: { $cond: [{ $eq: ['$_status', 'CANCELED'] }, 0, { $ifNull: ['$totalValue', 0] }] },
+                        $sum: {
+                            $cond: [
+                                { $or: [{ $eq: ['$_status', 'CANCELED'] }, { $eq: ['$_orderType', 'influencer'] }] },
+                                0,
+                                { $ifNull: ['$totalValue', 0] },
+                            ],
+                        },
                     },
                     activeOrders: {
                         $sum: { $cond: [{ $in: ['$_status', ['PENDING', 'PROCESSING', 'SHIPPED']] }, 1, 0] },
