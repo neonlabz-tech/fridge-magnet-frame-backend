@@ -689,6 +689,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
 
     const order = await this.orderModel.create({
       ...dto,
+      paymentStatus: dto.paymentStatus ?? 'pending',
       totalValue: subtotal + deliveryFee,
       deliveryFee,
       customerId: resolvedCustomerId,

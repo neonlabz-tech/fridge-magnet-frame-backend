@@ -505,6 +505,7 @@ let OrdersService = OrdersService_1 = class OrdersService {
             : 300;
         const order = await this.orderModel.create({
             ...dto,
+            paymentStatus: dto.paymentStatus ?? 'pending',
             totalValue: subtotal + deliveryFee,
             deliveryFee,
             customerId: resolvedCustomerId,
