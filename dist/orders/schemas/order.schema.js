@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.OrderSchema = exports.Order = exports.OrderStatus = void 0;
+exports.OrderSchema = exports.Order = exports.ORDER_TYPES = exports.OrderStatus = void 0;
 const mongoose_1 = require("@nestjs/mongoose");
 var OrderStatus;
 (function (OrderStatus) {
@@ -19,6 +19,15 @@ var OrderStatus;
     OrderStatus["DELIVERED"] = "DELIVERED";
     OrderStatus["CANCELED"] = "CANCELED";
 })(OrderStatus || (exports.OrderStatus = OrderStatus = {}));
+exports.ORDER_TYPES = [
+    'Lead',
+    'Event',
+    'Gift shop',
+    'Studio',
+    'DJ',
+    'Event hall',
+    'Influencer',
+];
 let Order = class Order {
 };
 exports.Order = Order;
@@ -54,6 +63,10 @@ __decorate([
     (0, mongoose_1.Prop)({ default: 0 }),
     __metadata("design:type", Number)
 ], Order.prototype, "deliveryFee", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ default: 'Lead', enum: exports.ORDER_TYPES }),
+    __metadata("design:type", String)
+], Order.prototype, "orderType", void 0);
 __decorate([
     (0, mongoose_1.Prop)({ default: OrderStatus.PENDING }),
     __metadata("design:type", String)

@@ -56,11 +56,13 @@ export class DeliveriesService {
         (await this.orderModel.findOne({ orderId: `#${bare}` }).exec());
       if (!order || order.status === OrderStatus.CANCELED) return;
 
+      const isInfluencer = String(order.orderType ?? '').trim().toLowerCase() === 'influencer';
+
       if (status === 'delivered') {
-        if (order.status === OrderStatus.DELIVERED && order.paymentStatus === 'paid') return;
+        if (order.status === OrderStatus.DELIVERED && (isInfluencer || order.paymentStatus === 'paid')) return;
         await this.ordersService.updateStatus(String(order._id), {
           status: OrderStatus.DELIVERED,
-          paymentStatus: 'paid',
+          ...(isInfluencer ? {} : { paymentStatus: 'paid' }),
         } as any);
       } else if (status === 'in-transit' || status === 'pending') {
         if (order.status === OrderStatus.SHIPPED) return;

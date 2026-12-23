@@ -25,6 +25,7 @@ export declare class OrdersService implements OnModuleInit, OnModuleDestroy {
     constructor(orderModel: Model<OrderDocument>, productModel: Model<ProductDocument>, transactionModel: Model<TransactionDocument>, deliveryModel: Model<DeliveryDocument>, leadModel: Model<LeadDocument>, usersService: UsersService, mailService: MailService, pdfGeneratorService: PdfGeneratorService, cloudflareR2Service: CloudflareR2Service);
     private incomeTxId;
     private incomeMethod;
+    private isInfluencerOrder;
     private syncOrderIncome;
     backfillOrderIncomes(): Promise<{
         created: number;

@@ -7,6 +7,7 @@ import {
   IsString,
   ValidateNested,
 } from 'class-validator';
+import { ORDER_TYPES } from '../schemas/order.schema';
 
 class CreateOrderItemDto {
   @IsOptional()
@@ -97,6 +98,10 @@ export class CreateOrderDto {
   @IsOptional()
   @IsString()
   orderSource?: string;
+
+  @IsOptional()
+  @IsIn(ORDER_TYPES)
+  orderType?: string;
 
   @IsOptional()
   @IsArray()
