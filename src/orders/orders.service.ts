@@ -72,9 +72,13 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     return 'Cash'; // cod / cash / unknown
   }
 
+  private isInfluencerOrder(order?: { orderType?: string } | null): boolean {
+    return String(order?.orderType ?? '').trim().toLowerCase() === 'influencer';
+  }
+
   /**
    * Keeps one automatic Finance income record per order:
-   * paid (and not cancelled) -> record exists, otherwise -> record removed.
+   * paid (and not cancelled, and not an Influencer order) -> record exists, otherwise -> record removed.
    */
   private async syncOrderIncome(order: {
     orderId: string;
@@ -83,10 +87,12 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     paymentMethod?: string;
     paymentStatus?: string;
     status?: string;
+    orderType?: string;
   }): Promise<void> {
     try {
       const id = this.incomeTxId(order.orderId);
       const paid =
+        !this.isInfluencerOrder(order) &&
         String(order.paymentStatus ?? '').toLowerCase() === 'paid' &&
         String(order.status ?? '').toUpperCase() !== 'CANCELED' &&
         Number(order.totalValue ?? 0) > 0;
@@ -128,10 +134,10 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  /** Creates income records for every order that is already paid (skips ones that already have an income with the same ref). */
+  /** Creates income records for every order that is already paid (skips ones that already have an income with the same ref or are Influencer orders). */
   async backfillOrderIncomes(): Promise<{ created: number; skipped: number }> {
     const orders = await this.orderModel
-      .find({ paymentStatus: 'paid', status: { $ne: OrderStatus.CANCELED } })
+      .find({ paymentStatus: 'paid', status: { $ne: OrderStatus.CANCELED }, orderType: { $ne: 'Influencer' } })
       .exec();
     let created = 0;
     let skipped = 0;
@@ -683,6 +689,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
 
     const order = await this.orderModel.create({
       ...dto,
+      paymentStatus: dto.paymentStatus ?? 'pending',
       totalValue: subtotal + deliveryFee,
       deliveryFee,
       customerId: resolvedCustomerId,
@@ -986,6 +993,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     }
     if (dto.adminNote !== undefined) order.adminNote = dto.adminNote;
     if (dto.paymentStatus) order.paymentStatus = dto.paymentStatus;
+    if (dto.orderType !== undefined) order.orderType = dto.orderType;
     if (dto.customerName !== undefined) order.customerName = dto.customerName;
     if (dto.email !== undefined) order.email = dto.email;
     if (dto.phone !== undefined) order.phone = dto.phone;

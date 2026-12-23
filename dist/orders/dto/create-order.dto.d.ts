@@ -24,6 +24,7 @@ export declare class CreateOrderDto {
     paymentStatus?: string;
     paymentSlipUrl?: string;
     orderSource?: string;
+    orderType?: string;
     uploadedImages?: string[];
     items?: CreateOrderItemDto[];
 }
